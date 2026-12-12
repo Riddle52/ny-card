@@ -380,9 +380,13 @@ function mskToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Mos
 const preview=location.hash=='#preview';
 function unlocked(d){if(preview)return true;const[y,m,dd]=mskToday();return y>2026||(y==2026&&m==12&&dd>=d)}
 let seen={};try{seen=JSON.parse(localStorage.getItem('vika-adv')||'{}')}catch(e){}
+// миниатюра нарисованной сцены для окошка: один кадр анимации, считается один раз
+const thumbs={};
+function drawThumb(k){if(thumbs[k])return thumbs[k];const D=DRAW[k],c=document.createElement('canvas');c.width=D.w;c.height=D.h;
+  try{D.f(c.getContext('2d'),7);thumbs[k]=c.toDataURL()}catch(e){thumbs[k]=''}return thumbs[k]}
 function paintDoors(){const[y,m,dd]=mskToday();
   $('adv').innerHTML=DAYS.map(([d,,,o])=>{const u=unlocked(d),op=seen[d]&&u,today=y==2026&&m==12&&dd==d;
-    const bg=op&&o.img?` style="background-image:url(${PH[o.img]})"`:'';
+    const src=op?(o.img?PH[o.img]:drawThumb(o.draw)):'',bg=src?` style="background-image:url(${src});background-position:center"`:'';
     return `<button class="door${u?'':' locked'}${op?' open':''}${today&&!op?' today':''}" data-d="${d}"${bg} aria-label="${d} декабря"><span>${d}</span></button>`}).join('')}
 paintDoors();
 if(preview)$('advnote').textContent='Режим предпросмотра: все окошки открыты.';
